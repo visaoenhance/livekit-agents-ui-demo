@@ -75,7 +75,7 @@ fi
 
 # Apply pending migrations directly via docker exec
 echo -e "${BLUE}   Applying DB migrations...${NC}"
-DB_CONTAINER="supabase_db_roof-quote-demo"
+DB_CONTAINER="supabase_db_$(grep 'project_id' supabase/config.toml | sed 's/.*= "\(.*\)"/\1/')"
 for MIG in supabase/migrations/*.sql; do
     echo -e "${BLUE}   → $(basename $MIG)${NC}"
     docker exec -i "$DB_CONTAINER" psql -U postgres postgres < "$MIG" 2>&1 | grep -v "^$"
@@ -84,7 +84,7 @@ echo -e "${GREEN}   ✓ Migrations applied${NC}"
 
 # Seed availability slots if table is empty
 # Uses docker exec since psql may not be installed on the host
-DB_CONTAINER="supabase_db_roof-quote-demo"
+DB_CONTAINER="supabase_db_$(grep 'project_id' supabase/config.toml | sed 's/.*= "\(.*\)"/\1/')"
 if docker inspect "$DB_CONTAINER" &>/dev/null 2>&1; then
     SLOT_COUNT=$(docker exec -i "$DB_CONTAINER" psql -U postgres postgres \
         -tAc "SELECT count(*) FROM rep_availability_slots WHERE starts_at > now();" 2>/dev/null || echo "0")
